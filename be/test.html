@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Demo Predict</title>
+    <style>
+        body {
+            font-family: Arial;
+            padding: 20px;
+        }
+        #preview {
+            width: 300px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            display: none;
+        }
+        #result {
+            margin-top: 20px;
+            white-space: pre-wrap;
+            background: #f7f7f7;
+            padding: 15px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Dự đoán hình ảnh</h2>
+
+    <input type="file" id="imageInput" accept="image/*">
+    <br><br>
+
+    <img id="preview">
+
+    <br>
+    <button onclick="sendToAPI()">Gửi ảnh lên API</button>
+
+    <div id="result"></div>
+
+    <script>
+        const API_URL = "http://127.0.0.1:5000/predict";
+
+        // Hiển thị preview ảnh
+        document.getElementById("imageInput").addEventListener("change", function() {
+            const file = this.files[0];
+            const preview = document.getElementById("preview");
+
+            if (file) {
+                preview.src = URL.createObjectURL(file);
+                preview.style.display = "block";
+            }
+        });
+
+        // Gửi ảnh lên API Flask
+        async function sendToAPI() {
+            const file = document.getElementById("imageInput").files[0];
+
+            if (!file) {
+                alert("Chọn ảnh trước đã.");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("image", file); // KEY phải đúng với backend
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: "POST",
+                    body: formData
+                });
+
+                const json = await res.json();
+
+                // Format cho dễ nhìn
+                document.getElementById("result").innerText =
+                    JSON.stringify(json, null, 4);
+
+            } catch (err) {
+                console.error(err);
+                alert("Có lỗi khi gọi API.");
+            }
+        }
+    </script>
+
+</body>
+</html>
